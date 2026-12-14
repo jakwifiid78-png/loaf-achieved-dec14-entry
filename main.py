@@ -18,6 +18,7 @@ path, so every run writes exactly the same image.
 """
 
 import os
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +39,9 @@ def main():
         raise SystemExit("bundled entry.png is not a PNG")
     if len(data) > 1_048_576:
         raise SystemExit("bundled entry.png exceeds 1 MiB")
+    width, height = struct.unpack(">II", data[16:24])
+    if (width, height) != (1024, 1024):
+        raise SystemExit(f"bundled entry.png is {width}x{height}, not 1024x1024")
     if os.path.abspath(dest) != os.path.abspath(SOURCE):
         with open(dest, "wb") as fh:
             fh.write(data)
